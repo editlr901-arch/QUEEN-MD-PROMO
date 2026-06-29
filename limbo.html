@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>PromoHub Pro - Ultimate Social Promotions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <style>
+        /* ============================================================
+           CSS VARIABLES & THEMES
+           ============================================================ */
+        :root {
+            --bg-primary: #f0f2f5;
+            --bg-card: #ffffff;
+            --bg-input: #fafafa;
+            --bg-hover: #f0f0f0;
+            --text-primary: #1a1a2e;
+            --text-secondary: #555555;
+            --text-muted: #999999;
+            --border-color: #e0e0e0;
+            --shadow: 0 8px 30px rgba(0,0,0,0.06);
+            --shadow-hover: 0 12px 40px rgba(0,0,0,0.12);
+            --green: #25D366;
+            --green-dark: #1da854;
+            --blue: #4a90d9;
+            --purple: #6c5ce7;
+            --red: #ff6b6b;
+            --orange: #f39c12;
+            --radius: 28px;
+            --radius-sm: 16px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #121212;
+            --bg-card: #1e1e2e;
+            --bg-input: #2a2a3a;
+            --bg-hover: #2a2a3a;
+            --text-primary: #eeeeee;
+            --text-secondary: #bbbbbb;
+            --text-muted: #888888;
+            --border-color: #3a3a4a;
+            --shadow: 0 8px 30px rgba(0,0,0,0.4);
+            --shadow-hover: 0 12px 40px rgba(0,0,0,0.6);
+        }
+
+        /* ============================================================
+           RESET & BASE
+           ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background var(--transition), color var(--transition);
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ============================================================
+           TOAST NOTIFICATIONS
+           ============================================================ */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 380px;
+            width: 100%;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: 16px 20px;
+            border-radius: var(--radius-sm);
+            border-left: 5px solid var(--green);
+            box-shadow: var(--shadow-hover);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideInRight 0.4s ease-out;
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+        }
+
+        .toast.error {
+            border-left-color: var(--red);
+        }
+        .toast.warning {
+            border-left-color: var(--orange);
+        }
+        .toast.info {
+            border-left-color: var(--blue);
+        }
+
+        .toast i {
+            font-size: 20px;
+        }
+        .toast .msg {
+            flex: 1;
+            font-size: 14px;
+        }
+        .toast .close-toast {
+            cursor: pointer;
+            opacity: 0.6;
+            transition: var(--transition);
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+        .toast .close-toast:hover {
+            opacity: 1;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+
+        /* ============================================================
+           SKELETON LOADING
+           ============================================================ */
+        .skeleton {
+            background: var(--bg-input);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            margin-bottom: 16px;
+            animation: pulse 1.5s ease-in-out infinite;
+            border: 1px solid var(--border-color);
+        }
+
+        .skeleton .sk-line {
+            height: 14px;
+            background: var(--border-color);
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+        .skeleton .sk-line.short {
+            width: 60%;
+        }
+        .skeleton .sk-line.medium {
+            width: 80%;
+        }
+        .skeleton .sk-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--border-color);
+        }
+        .skeleton .sk-row {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* ============================================================
+           NAVBAR
+           ============================================================ */
+        .navbar {
+            background: var(--bg-card);
+            padding: 14px 28px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 28px;
+            transition: background var(--transition), box-shadow var(--transition);
+            border: 1px solid var(--border-color);
+            position: sticky;
+            top: 12px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(var(--bg-card-rgb, 255,255,255), 0.9);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo i {
+            font-size: 26px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a, .nav-links button {
+            padding: 7px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+        }
+
+        .nav-links a:hover, .nav-links button:hover {
+            background: var(--green);
+            color: #fff;
+        }
+        .nav-links a.active, .nav-links button.active {
+            background: var(--green);
+            color: #fff;
+        }
+
+        .nav-links .logout-btn {
+            border: 2px solid var(--red);
+            color: var(--red);
+            padding: 7px 16px;
+            border-radius: 40px;
+            background: transparent;
+        }
+        .nav-links .logout-btn:hover {
+            background: var(--red);
+            color: #fff;
+        }
+
+        .theme-toggle {
+            background: var(--bg-input);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 7px 14px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+        .theme-toggle:hover {
+            border-color: var(--green);
+        }
+
+        /* Notification Badge */
+        .nav-links .notif-btn {
+            position: relative;
+        }
+        .notif-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--red);
+            color: #fff;
+            font-size: 10px;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        /* ============================================================
+           CARDS
+           ============================================================ */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 24px 28px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            transition: background var(--transition), box-shadow var(--transition), transform var(--transition);
+            border: 1px solid var(--border-color);
+        }
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-title {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+        .card-title i {
+            color: var(--green);
+            font-size: 20px;
+        }
+
+        /* ============================================================
+           FORM ELEMENTS
+           ============================================================ */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            transition: var(--transition);
+            font-family: inherit;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--green);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.12);
+        }
+        .form-group textarea {
+            min-height: 70px;
+            resize: vertical;
+        }
+        .form-group input[type="file"] {
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .btn {
+            padding: 11px 28px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: var(--green);
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.3);
+        }
+        .btn-primary:hover {
+            background: var(--green-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(37, 211, 102, 0.4);
+        }
+        .btn-danger {
+            background: var(--red);
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background: #e55a5a;
+            transform: translateY(-2px);
+        }
+        .btn-sm {
+            padding: 5px 14px;
+            font-size: 12px;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--green);
+            color: var(--green);
+        }
+        .btn-outline:hover {
+            background: var(--green);
+            color: #fff;
+        }
+        .btn-blue {
+            background: var(--blue);
+            color: #fff;
+        }
+        .btn-blue:hover {
+            background: #3a7bc8;
+        }
+        .btn-purple {
+            background: var(--purple);
+            color: #fff;
+        }
+        .btn-purple:hover {
+            background: #5a4bd1;
+        }
+
+        /* ============================================================
+           DASHBOARD / POSTS
+           ============================================================ */
+        .posts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .post-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            animation: fadeInUp 0.4s ease-out forwards;
+            opacity: 0;
+        }
+        .post-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .post-card:nth-child(1) { animation-delay: 0.05s; }
+        .post-card:nth-child(2) { animation-delay: 0.10s; }
+        .post-card:nth-child(3) { animation-delay: 0.15s; }
+        .post-card:nth-child(4) { animation-delay: 0.20s; }
+        .post-card:nth-child(5) { animation-delay: 0.25s; }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .post-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+        .post-user .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--green);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 20px;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 2px solid var(--green);
+        }
+        .post-user .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .post-user .name {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+        .post-user .bio {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .post-user .verified {
+            color: var(--blue);
+            font-size: 14px;
+        }
+
+        .post-image {
+            width: 100%;
+            max-height: 380px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+            margin: 10px 0;
+            background: var(--bg-input);
+        }
+
+        .post-title {
+            font-size: 19px;
+            font-weight: 700;
+            margin: 4px 0 6px;
+            color: var(--text-primary);
+        }
+        .post-desc {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .post-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 6px 0 10px;
+        }
+        .post-tags .tag {
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .post-tags .tag:hover {
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .post-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 8px 0 12px;
+        }
+        .post-links a {
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 12px;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .link-whatsapp {
+            background: var(--green);
+            color: #fff;
+        }
+        .link-whatsapp:hover {
+            background: var(--green-dark);
+            transform: scale(1.03);
+        }
+        .link-group {
+            background: #128C7E;
+            color: #fff;
+        }
+        .link-group:hover {
+            background: #0d6e63;
+            transform: scale(1.03);
+        }
+        .link-channel {
+            background: var(--purple);
+            color: #fff;
+        }
+        .link-channel:hover {
+            background: #5a4bd1;
+            transform: scale(1.03);
+        }
+        .link-other {
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+        .link-other:hover {
+            border-color: var(--green);
+            transform: scale(1.03);
+        }
+
+        .post-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 10px 0 6px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+        .post-actions button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-family: inherit;
+        }
+        .post-actions button:hover {
+            color: var(--green);
+            background: var(--bg-hover);
+        }
+        .post-actions button.liked {
+            color: var(--red);
+        }
+        .post-actions button .count {
+            font-size: 13px;
+        }
+
+        .post-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 4px 0;
+        }
+        .post-meta i {
+            margin-right: 4px;
+        }
+
+        /* ============================================================
+           COMMENTS
+           ============================================================ */
+        .comment {
+            background: var(--bg-input);
+            border-radius: var(--radius-sm);
+            padding: 10px 16px;
+            margin: 6px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--border-color);
+        }
+        .comment strong {
+            color: var(--green);
+            font-size: 14px;
+        }
+        .comment .time {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .comment .del-comment {
+            color: var(--red);
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 14px;
+        }
+
+        .comment-form {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .comment-form input {
+            flex: 1;
+            padding: 9px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 40px;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            min-width: 120px;
+            font-size: 13px;
+        }
+        .comment-form input:focus {
+            border-color: var(--green);
+            outline: none;
+        }
+
+        /* ============================================================
+           PROFILE PAGE
+           ============================================================ */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+        .profile-avatar {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            background: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 38px;
+            font-weight: 700;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 3px solid var(--green);
+            position: relative;
+        }
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .profile-avatar .upload-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            font-size: 11px;
+            text-align: center;
+            padding: 4px;
+            cursor: pointer;
+            opacity: 0;
+            transition: var(--transition);
+        }
+        .profile-avatar:hover .upload-overlay {
+            opacity: 1;
+        }
+
+        .profile-info h2 {
+            font-size: 24px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .profile-info .bio-text {
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+        .profile-info .link-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 6px;
+        }
+        .profile-info .link-row a {
+            color: var(--green);
+            font-weight: 600;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .profile-stats {
+            display: flex;
+            gap: 24px;
+            margin-top: 10px;
+        }
+        .profile-stats .stat {
+            text-align: center;
+        }
+        .profile-stats .stat .num {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .profile-stats .stat .label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ============================================================
+           MY POSTS
+           ============================================================ */
+        .my-post-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .my-post-item:last-child {
+            border-bottom: none;
+        }
+        .my-post-item .info strong {
+            color: var(--text-primary);
+            font-size: 15px;
+        }
+        .my-post-item .info p {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        .my-post-item .info .tags-sm {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .my-post-item .info .tags-sm span {
+            font-size: 11px;
+            padding: 1px 10px;
+            border-radius: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+        }
+
+        /* ============================================================
+           SECTIONS (WhatsApp Group, Channel, Other)
+           ============================================================ */
+        .sections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin-top: 8px;
+        }
+        .section-box {
+            background: var(--bg-input);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            border: 2px solid var(--border-color);
+            transition: var(--transition);
+            text-align: center;
+        }
+        .section-box:hover {
+            border-color: var(--green);
+            transform: translateY(-3px);
+        }
+        .section-box .icon {
+            font-size: 28px;
+            color: var(--green);
+            margin-bottom: 6px;
+        }
+        .section-box h4 {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+        }
+        .section-box p {
+            font-size: 12px;
+            color: var(--text-muted);
+            word-break: break-all;
+        }
+        .section-box a {
+            color: var(--green);
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        /* ============================================================
+           SEARCH & FILTER
+           ============================================================ */
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .search-bar input {
+            flex: 1;
+            padding: 10px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 40px;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            min-width: 150px;
+            font-size: 14px;
+        }
+        .search-bar input:focus {
+            border-color: var(--green);
+            outline: none;
+        }
+        .search-bar select {
+            padding: 10px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 40px;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* ============================================================
+           FEATURED POST
+           ============================================================ */
+        .featured-post {
+            background: linear-gradient(135deg, var(--green), var(--green-dark));
+            color: #fff;
+            border-radius: var(--radius);
+            padding: 20px 28px;
+            margin-bottom: 20px;
+            border: none;
+        }
+        .featured-post .card-title {
+            color: #fff;
+        }
+        .featured-post .card-title i {
+            color: #fff;
+        }
+        .featured-post .post-desc {
+            color: rgba(255,255,255,0.9);
+        }
+        .featured-post .post-meta {
+            color: rgba(255,255,255,0.7);
+        }
+        .featured-post .post-links a {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+        }
+        .featured-post .post-links a:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        /* ============================================================
+           EMPTY STATE
+           ============================================================ */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state i {
+            font-size: 44px;
+            margin-bottom: 10px;
+            opacity: 0.4;
+        }
+
+        /* ============================================================
+           BADGE
+           ============================================================ */
+        .badge {
+            background: var(--green);
+            color: #fff;
+            padding: 2px 12px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-blue {
+            background: var(--blue);
+        }
+        .badge-purple {
+            background: var(--purple);
+        }
+        .badge-orange {
+            background: var(--orange);
+        }
+
+        /* ============================================================
+           HIDDEN / UTILITY
+           ============================================================ */
+        .hidden {
+            display: none !important;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .mt-8 { margin-top: 8px; }
+        .mb-8 { margin-bottom: 8px; }
+        .mt-16 { margin-top: 16px; }
+        .text-muted { color: var(--text-muted); font-size: 13px; }
+        .gap-8 { gap: 8px; }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+                padding: 14px 16px;
+                top: 0;
+                border-radius: 0 0 var(--radius) var(--radius);
+            }
+            .nav-links {
+                justify-content: center;
+            }
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .profile-info .link-row {
+                justify-content: center;
+            }
+            .profile-stats {
+                justify-content: center;
+            }
+            .card {
+                padding: 16px 14px;
+            }
+            .post-header {
+                flex-direction: column;
+            }
+            .sections-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .search-bar {
+                flex-direction: column;
+            }
+            .search-bar input, .search-bar select {
+                width: 100%;
+            }
+        }
+        @media (max-width: 480px) {
+            .sections-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-links a, .nav-links button {
+                font-size: 12px;
+                padding: 5px 10px;
+            }
+            .post-card {
+                padding: 14px;
+            }
+            .toast-container {
+                max-width: 95%;
+                right: 10px;
+                top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============================================================
+TOAST CONTAINER
+============================================================ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="container" id="app">
+
+    <!-- ============================================================
+    NAVBAR
+    ============================================================ -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fa-brands fa-whatsapp"></i> PromoHub
+        </div>
+        <div class="nav-links">
+            <a class="active" data-page="dashboard"><i class="fas fa-th-large"></i> Dashboard</a>
+            <a data-page="profile"><i class="fas fa-user"></i> Profile</a>
+            <a data-page="settings"><i class="fas fa-sliders-h"></i> Settings</a>
+            <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </nav>
+
+    <!-- ============================================================
+    PAGE: DASHBOARD
+    ============================================================ -->
+    <div id="page-dashboard">
+
+        <!-- Create Post -->
+        <div class="card">
+            <div class="card-title"><i class="fas fa-pen-fancy"></i> Create Post</div>
+            <form id="postForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label><i class="fas fa-heading"></i> Title *</label>
+                    <input type="text" id="postTitle" placeholder="Enter post title..." required />
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-align-left"></i> Description</label>
+                    <textarea id="postDesc" placeholder="Describe your community or promotion..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-tags"></i> Tags (comma separated)</label>
+                    <input type="text" id="postTags" placeholder="e.g. technology, business, gaming" />
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-image"></i> Post Image</label>
+                    <input type="file" id="postImage" accept="image/*" />
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fa-brands fa-whatsapp"></i> WhatsApp Group</label>
+                        <input type="url" id="postGroup" placeholder="https://chat.whatsapp.com/group..." />
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-bullhorn"></i> WhatsApp Channel</label>
+                        <input type="url" id="postChannel" placeholder="https://whatsapp.com/channel/..." />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-link"></i> Other Link</label>
+                    <input type="url" id="postOther" placeholder="https://instagram.com/yourpage" />
+                </div>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-rocket"></i> Publish</button>
+                    <button type="button" class="btn btn-outline" id="saveDraftBtn"><i class="fas fa-save"></i> Save Draft</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="card">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search posts, users, tags..." />
+                <select id="filterCategory">
+                    <option value="all">All Categories</option>
+                    <option value="technology">Technology</option>
+                    <option value="business">Business</option>
+                    <option value="gaming">Gaming</option>
+                    <option value="education">Education</option>
+                    <option value="entertainment">Entertainment</option>
+                </select>
+                <select id="sortBy">
+                    <option value="newest">Newest</option>
+                    <option value="oldest">Oldest</option>
+                    <option value="most_liked">Most Liked</option>
+                    <option value="most_viewed">Most Viewed</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Featured Post -->
+        <div id="featuredContainer"></div>
+
+        <!-- All Posts -->
+        <div class="card">
+            <div class="flex-between">
+                <div class="card-title" style="margin-bottom:0;"><i class="fas fa-globe"></i> Community Feed</div>
+                <span class="badge" id="postCount">0</span>
+            </div>
+            <hr style="margin:14px 0; border-color:var(--border-color);" />
+
+            <!-- Skeleton Loading -->
+            <div id="skeletonContainer">
+                <div class="skeleton">
+                    <div class="sk-row">
+                        <div class="sk-circle"></div>
+                        <div style="flex:1;">
+                            <div class="sk-line medium"></div>
+                            <div class="sk-line short"></div>
+                        </div>
+                    </div>
+                    <div class="sk-line"></div>
+                    <div class="sk-line"></div>
+                    <div class="sk-line short"></div>
+                </div>
+                <div class="skeleton">
+                    <div class="sk-row">
+                        <div class="sk-circle"></div>
+                        <div style="flex:1;">
+                            <div class="sk-line medium"></div>
+                            <div class="sk-line short"></div>
+                        </div>
+                    </div>
+                    <div class="sk-line"></div>
+                    <div class="sk-line"></div>
+                    <div class="sk-line short"></div>
+                </div>
+            </div>
+
+            <div id="postsContainer"></div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    PAGE: PROFILE
+    ============================================================ -->
+    <div id="page-profile" class="hidden">
+
+        <div class="card">
+            <div class="profile-header">
+                <div class="profile-avatar" id="profileAvatar">
+                    <span id="avatarText">U</span>
+                    <img id="avatarImage" style="display:none;" alt="Profile" />
+                    <div class="upload-overlay" id="avatarUploadOverlay">
+                        <i class="fas fa-camera"></i> Change
+                    </div>
+                    <input type="file" id="avatarInput" accept="image/*" style="display:none;" />
+                </div>
+                <div class="profile-info">
+                    <h2>
+                        <span id="profileName">Your Name</span>
+                        <span class="verified" id="verifiedBadge" style="display:none;"><i class="fas fa-check-circle"></i></span>
+                    </h2>
+                    <p class="bio-text" id="profileBio">Your bio here...</p>
+                    <div class="link-row">
+                        <a id="profileWhatsapp" href="#"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                        <a id="profileGroup" href="#"><i class="fas fa-users"></i> Group</a>
+                        <a id="profileChannel" href="#"><i class="fas fa-bullhorn"></i> Channel</a>
+                        <a id="profileOther" href="#"><i class="fas fa-link"></i> Other</a>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="stat"><div class="num" id="statPosts">0</div><div class="label">Posts</div></div>
+                        <div class="stat"><div class="num" id="statLikes">0</div><div class="label">Likes</div></div>
+                        <div class="stat"><div class="num" id="statFollowers">0</div><div class="label">Followers</div></div>
+                    </div>
+                    <p class="text-muted" style="margin-top:6px;"><i class="fas fa-calendar-alt"></i> Joined: <span id="profileJoined">Today</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><i class="fas fa-edit"></i> Edit Profile</div>
+            <form id="profileForm">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Full Name</label>
+                    <input type="text" id="editName" placeholder="Your full name" required />
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-align-left"></i> Bio / About</label>
+                    <textarea id="editBio" placeholder="Tell people about yourself..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fa-brands fa-whatsapp"></i> WhatsApp Invite</label>
+                        <input type="url" id="editWhatsapp" placeholder="https://chat.whatsapp.com/..." />
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-users"></i> WhatsApp Group</label>
+                        <input type="url" id="editGroup" placeholder="https://chat.whatsapp.com/group..." />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-bullhorn"></i> WhatsApp Channel</label>
+                        <input type="url" id="editChannel" placeholder="https://whatsapp.com/channel/..." />
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-link"></i> Other Social Link</label>
+                        <input type="url" id="editOther" placeholder="https://instagram.com/yourpage" />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update Profile</button>
+            </form>
+        </div>
+
+        <!-- My Posts -->
+        <div class="card">
+            <div class="card-title"><i class="fas fa-user-pen"></i> My Posts</div>
+            <div id="myPostsContainer">
+                <div class="empty-state">
+                    <i class="fas fa-pen-fancy"></i>
+                    <p>You haven't posted anything yet.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    PAGE: SETTINGS
+    ============================================================ -->
+    <div id="page-settings" class="hidden">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-sliders-h"></i> Settings</div>
+
+            <div class="form-group">
+                <label><i class="fas fa-palette"></i> Theme</label>
+                <select id="settingsTheme" style="width:100%; padding:12px 16px; border:2px solid var(--border-color); border-radius:var(--radius-sm); background:var(--bg-input); color:var(--text-primary);">
+                    <option value="light">☀️ Light</option>
+                    <option value="dark">🌙 Dark</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-bell"></i> Notifications</label>
+                <div style="display:flex; gap:16px; flex-wrap:wrap;">
+                    <label style="display:flex; align-items:center; gap:6px; font-weight:400; cursor:pointer;">
+                        <input type="checkbox" id="notifComments" checked /> Comments
+                    </label>
+                    <label style="display:flex; align-items:center; gap:6px; font-weight:400; cursor:pointer;">
+                        <input type="checkbox" id="notifLikes" checked /> Likes
+                    </label>
+                    <label style="display:flex; align-items:center; gap:6px; font-weight:400; cursor:pointer;">
+                        <input type="checkbox" id="notifFollows" checked /> Follows
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Display Name</label>
+                <input type="text" id="settingsName" placeholder="Your display name" />
+            </div>
+
+            <button id="saveSettingsBtn" class="btn btn-primary"><i class="fas fa-check"></i> Save Settings</button>
+
+            <hr style="margin:20px 0; border-color:var(--border-color);" />
+
+            <button id="clearAllBtn" class="btn btn-danger"><i class="fas fa-trash"></i> Clear All Data</button>
+            <p class="text-muted mt-8">This will delete all posts, comments, and profile data.</p>
+
+            <hr style="margin:20px 0; border-color:var(--border-color);" />
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                <button id="exportDataBtn" class="btn btn-blue"><i class="fas fa-download"></i> Export Data</button>
+                <button id="importDataBtn" class="btn btn-purple"><i class="fas fa-upload"></i> Import Data</button>
+                <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ============================================================
+JAVASCRIPT - FULL APP LOGIC (SINGLE SCRIPT)
+============================================================ -->
+<script>
+    (function() {
+        'use strict';
+
+        // ============================================================
+        // DATA LAYER
+        // ============================================================
+        let currentUser = null;
+        let posts = [];
+        let comments = [];
+        let likes = [];
+        let notifications = [];
+        let drafts = [];
+        let viewCounts = {};
+
+        // ============================================================
+        // DOM REFS
+        // ============================================================
+        const $ = id => document.getElementById(id);
+        const pageDashboard = $('page-dashboard');
+        const pageProfile = $('page-profile');
+        const pageSettings = $('page-settings');
+        const postsContainer = $('postsContainer');
+        const myPostsContainer = $('myPostsContainer');
+        const skeletonContainer = $('skeletonContainer');
+        const featuredContainer = $('featuredContainer');
+        const postCount = $('postCount');
+        const logoutBtn = $('logoutBtn');
+        const themeToggle = $('themeToggle');
+        const toastContainer = $('toastContainer');
+
+        // ============================================================
+        // TOAST SYSTEM
+        // ============================================================
+        function showToast(message, type = 'success', duration = 4000) {
+            const icons = {
+                success: 'fas fa-check-circle',
+                error: 'fas fa-exclamation-circle',
+                warning: 'fas fa-exclamation-triangle',
+                info: 'fas fa-info-circle'
+            };
+            const colors = {
+                success: 'var(--green)',
+                error: 'var(--red)',
+                warning: 'var(--orange)',
+                info: 'var(--blue)'
+            };
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.style.borderLeftColor = colors[type] || 'var(--green)';
+            toast.innerHTML = `
+                <i class="${icons[type] || icons.success}" style="color:${colors[type] || 'var(--green)'};"></i>
+                <span class="msg">${message}</span>
+                <button class="close-toast"><i class="fas fa-times"></i></button>
+            `;
+            toast.querySelector('.close-toast').addEventListener('click', function() {
+                toast.style.animation = 'slideOutRight 0.3s ease-in forwards';
+                setTimeout(() => toast.remove(), 300);
+            });
+            toastContainer.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.style.animation = 'slideOutRight 0.3s ease-in forwards';
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, duration);
+        }
+
+        // ============================================================
+        // INIT / LOAD
+        // ============================================================
+        function loadData() {
+            try {
+                const saved = localStorage.getItem('promohub_pro_data');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    currentUser = data.currentUser || null;
+                    posts = data.posts || [];
+                    comments = data.comments || [];
+                    likes = data.likes || [];
+                    notifications = data.notifications || [];
+                    drafts = data.drafts || [];
+                    viewCounts = data.viewCounts || {};
+                } else {
+                    // Default user
+                    currentUser = {
+                        uid: 'user_' + Date.now(),
+                        name: 'John Doe',
+                        bio: 'Digital Creator | Community Builder',
+                        whatsapp: 'https://chat.whatsapp.com/demo',
+                        group: '',
+                        channel: '',
+                        other: 'https://instagram.com/johndoe',
+                        joined: new Date().toLocaleDateString(),
+                        avatar: null,
+                        verified: false,
+                        followers: []
+                    };
+                    // Demo posts
+                    posts = [{
+                        id: 'post_1',
+                        uid: currentUser.uid,
+                        title: 'Welcome to PromoHub Pro!',
+                        desc: 'Share your WhatsApp invites, grow your community, and connect with like-minded people.',
+                        image: null,
+                        tags: ['technology', 'community'],
+                        group: 'https://chat.whatsapp.com/groupdemo',
+                        channel: 'https://whatsapp.com/channel/demo',
+                        other: 'https://instagram.com/johndoe',
+                        timestamp: new Date().toISOString(),
+                        featured: true
+                    }, {
+                        id: 'post_2',
+                        uid: currentUser.uid,
+                        title: 'Tips for Growing Your WhatsApp Community',
+                        desc: 'Here are 5 proven strategies to grow your WhatsApp group organically...',
+                        image: null,
+                        tags: ['business', 'education'],
+                        group: '',
+                        channel: 'https://whatsapp.com/channel/tips',
+                        other: '',
+                        timestamp: new Date(Date.now() - 3600000).toISOString(),
+                        featured: false
+                    }];
+                    comments = [
+                        { postId: 'post_1', user: 'Admin', text: 'Welcome everyone! 🚀', timestamp: Date.now() },
+                        { postId: 'post_1', user: 'Sarah', text: 'Great platform!', timestamp: Date.now() - 60000 }
+                    ];
+                    likes = [
+                        { postId: 'post_1', uid: 'user_1' }
+                    ];
+                    saveData();
+                }
+            } catch (e) {
+                console.warn('Load error, using defaults');
+            }
+            applyTheme();
+            renderAll();
+        }
+
+        function saveData() {
+            localStorage.setItem('promohub_pro_data', JSON.stringify({
+                currentUser,
+                posts,
+                comments,
+                likes,
+                notifications,
+                drafts,
+                viewCounts
+            }));
+        }
+
+        // ============================================================
+        // THEME
+        // ============================================================
+        function applyTheme() {
+            const theme = localStorage.getItem('promohub_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+            const icon = themeToggle.querySelector('i');
+            icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            if ($('settingsTheme')) $('settingsTheme').value = theme;
+        }
+
+        themeToggle.addEventListener('click', function() {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            const next = current === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('promohub_theme', next);
+            applyTheme();
+            showToast(`Theme switched to ${next} mode`, 'info');
+        });
+
+        // ============================================================
+        // NAVIGATION
+        // ============================================================
+        function navigateTo(page) {
+            [pageDashboard, pageProfile, pageSettings].forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById('page-' + page);
+            if (target) target.classList.remove('hidden');
+            document.querySelectorAll('[data-page]').forEach(el => {
+                el.classList.toggle('active', el.dataset.page === page);
+            });
+        }
+
+        document.querySelectorAll('[data-page]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                navigateTo(this.dataset.page);
+            });
+        });
+
+        // ============================================================
+        // RENDER
+        // ============================================================
+        function renderAll() {
+            renderPosts();
+            renderMyPosts();
+            renderProfile();
+            renderSettings();
+            renderFeatured();
+            updatePostCount();
+            updateStats();
+        }
+
+        function renderPosts(showSkeleton = true) {
+            if (showSkeleton) {
+                skeletonContainer.classList.remove('hidden');
+                postsContainer.innerHTML = '';
+            }
+
+            // Simulate loading
+            setTimeout(() => {
+                skeletonContainer.classList.add('hidden');
+
+                let filtered = [...posts];
+
+                // Search
+                const search = ($('searchInput')?.value || '').toLowerCase();
+                if (search) {
+                    filtered = filtered.filter(p =>
+                        p.title.toLowerCase().includes(search) ||
+                        p.desc.toLowerCase().includes(search) ||
+                        (p.tags && p.tags.some(t => t.toLowerCase().includes(search))) ||
+                        getUser(p.uid)?.name?.toLowerCase().includes(search)
+                    );
+                }
+
+                // Filter category
+                const category = $('filterCategory')?.value || 'all';
+                if (category !== 'all') {
+                    filtered = filtered.filter(p => p.tags && p.tags.includes(category));
+                }
+
+                // Sort
+                const sort = $('sortBy')?.value || 'newest';
+                switch (sort) {
+                    case 'oldest':
+                        filtered.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                        break;
+                    case 'most_liked':
+                        filtered.sort((a, b) => (likes.filter(l => l.postId === b.id).length) - (likes.filter(l => l.postId === a.id).length));
+                        break;
+                    case 'most_viewed':
+                        filtered.sort((a, b) => (viewCounts[b.id] || 0) - (viewCounts[a.id] || 0));
+                        break;
+                    default:
+                        filtered.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                }
+
+                if (!filtered.length) {
+                    postsContainer.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-search"></i>
+                            <p>No posts found matching your criteria.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '<div class="posts-grid">';
+                filtered.forEach(p => {
+                    // Increment view count
+                    if (!viewCounts[p.id]) viewCounts[p.id] = 0;
+                    viewCounts[p.id]++;
+
+                    const user = getUser(p.uid);
+                    const name = user ? user.name : 'Unknown';
+                    const avatarLetter = name.charAt(0).toUpperCase();
+                    const avatarImg = user && user.avatar ? user.avatar : null;
+                    const postComments = comments.filter(c => c.postId === p.id);
+                    const postLikes = likes.filter(l => l.postId === p.id);
+                    const isLiked = likes.some(l => l.postId === p.id && l.uid === currentUser?.uid);
+
+                    let avatarHtml = avatarImg ? `<img src="${avatarImg}" alt="${name}" />` : avatarLetter;
+                    let imageHtml = p.image ? `<img src="${p.image}" alt="Post image" class="post-image" />` : '';
+                    let tagsHtml = (p.tags && p.tags.length) ? p.tags.map(t =>
+                        `<span class="tag" data-tag="${t}">#${t}</span>`
+                    ).join('') : '';
+
+                    let linksHtml = '';
+                    if (p.group) linksHtml += `<a href="${p.group}" target="_blank" class="link-group"><i class="fas fa-users"></i> Group</a>`;
+                    if (p.channel) linksHtml += `<a href="${p.channel}" target="_blank" class="link-channel"><i class="fas fa-bullhorn"></i> Channel</a>`;
+                    if (p.other) linksHtml += `<a href="${p.other}" target="_blank" class="link-other"><i class="fas fa-link"></i> Other</a>`;
+                    if (user?.whatsapp) linksHtml += `<a href="${user.whatsapp}" target="_blank" class="link-whatsapp"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>`;
+
+                    const commentHtml = postComments.map(c =>
+                        `<div class="comment">
+                            <span><strong>${c.user}</strong> ${c.text}</span>
+                            <span style="display:flex;align-items:center;gap:8px;">
+                                <span class="time">${timeAgo(c.timestamp)}</span>
+                                ${c.user === currentUser?.name ? `<button class="del-comment" data-cid="${c._cid || c.timestamp}"><i class="fas fa-trash"></i></button>` : ''}
+                            </span>
+                        </div>`
+                    ).join('');
+
+                    const verifiedHtml = user?.verified ? `<span class="verified"><i class="fas fa-check-circle"></i></span>` : '';
+
+                    html += `
+                        <div class="post-card">
+                            <div class="post-header">
+                                <div class="post-user" onclick="window.navigateTo('profile')">
+                                    <div class="avatar">${avatarHtml}</div>
+                                    <div>
+                                        <div class="name">${name} ${verifiedHtml}</div>
+                                        <div class="bio">${user ? user.bio || 'Member' : 'Member'}</div>
+                                    </div>
+                                </div>
+                                <span class="text-muted">${timeAgo(p.timestamp)}</span>
+                            </div>
+                            ${imageHtml}
+                            <div class="post-title">${p.title}</div>
+                            <div class="post-desc">${p.desc}</div>
+                            ${tagsHtml ? `<div class="post-tags">${tagsHtml}</div>` : ''}
+                            ${linksHtml ? `<div class="post-links">${linksHtml}</div>` : ''}
+
+                            <div class="post-actions">
+                                <button class="like-btn ${isLiked ? 'liked' : ''}" data-postid="${p.id}">
+                                    <i class="${isLiked ? 'fas' : 'far'} fa-heart"></i>
+                                    <span class="count">${postLikes.length}</span>
+                                </button>
+                                <button class="share-btn" data-postid="${p.id}">
+                                    <i class="fas fa-share-alt"></i> Share
+                                </button>
+                                <button class="bookmark-btn" data-postid="${p.id}">
+                                    <i class="far fa-bookmark"></i>
+                                </button>
+                                <span class="text-muted"><i class="fas fa-eye"></i> ${viewCounts[p.id] || 0}</span>
+                            </div>
+
+                            <div class="post-meta">
+                                <span><i class="fas fa-comment"></i> ${postComments.length} comments</span>
+                            </div>
+
+                            <!-- Comments -->
+                            <div style="margin-top:12px;">
+                                <form class="commentForm" data-postid="${p.id}">
+                                    <div class="comment-form">
+                                        <input type="text" placeholder="Write a comment..." class="commentInput" required />
+                                        <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-paper-plane"></i></button>
+                                    </div>
+                                </form>
+                                <div>${commentHtml}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                postsContainer.innerHTML = html;
+
+                // Attach events
+                attachPostEvents();
+                saveData();
+
+            }, 600);
+        }
+
+        function attachPostEvents() {
+            // Like buttons
+            document.querySelectorAll('.like-btn').forEach(btn => {
+                btn.removeEventListener('click', handleLike);
+                btn.addEventListener('click', handleLike);
+            });
+
+            // Share buttons
+            document.querySelectorAll('.share-btn').forEach(btn => {
+                btn.removeEventListener('click', handleShare);
+                btn.addEventListener('click', handleShare);
+            });
+
+            // Comment forms
+            document.querySelectorAll('.commentForm').forEach(form => {
+                form.removeEventListener('submit', handleComment);
+                form.addEventListener('submit', handleComment);
+            });
+
+            // Tag clicks
+            document.querySelectorAll('.post-tags .tag').forEach(tag => {
+                tag.removeEventListener('click', handleTagClick);
+                tag.addEventListener('click', handleTagClick);
+            });
+
+            // Delete comment
+            document.querySelectorAll('.del-comment').forEach(btn => {
+                btn.removeEventListener('click', handleDeleteComment);
+                btn.addEventListener('click', handleDeleteComment);
+            });
+
+            // Bookmark
+            document.querySelectorAll('.bookmark-btn').forEach(btn => {
+                btn.removeEventListener('click', handleBookmark);
+                btn.addEventListener('click', handleBookmark);
+            });
+        }
+
+        // ============================================================
+        // EVENT HANDLERS
+        // ============================================================
+        function handleLike(e) {
+            const btn = e.currentTarget;
+            const postId = btn.dataset.postid;
+            if (!currentUser) {
+                showToast('Please set up your profile first.', 'warning');
+                return;
+            }
+            const existing = likes.findIndex(l => l.postId === postId && l.uid === currentUser.uid);
+            if (existing > -1) {
+                likes.splice(existing, 1);
+                showToast('Removed like', 'info');
+            } else {
+                likes.push({ postId, uid: currentUser.uid });
+                // Add notification
+                const post = posts.find(p => p.id === postId);
+                if (post && post.uid !== currentUser.uid) {
+                    notifications.push({
+                        user: currentUser.name,
+                        text: `liked your post: "${post.title}"`,
+                        timestamp: Date.now(),
+                        read: false
+                    });
+                }
+                showToast('Liked! ❤️', 'success');
+            }
+            saveData();
+            renderPosts(false);
+        }
+
+        function handleShare(e) {
+            const btn = e.currentTarget;
+            const postId = btn.dataset.postid;
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+            const url = `${window.location.origin}${window.location.pathname}?post=${postId}`;
+            if (navigator.share) {
+                navigator.share({
+                    title: post.title,
+                    text: post.desc,
+                    url: url
+                }).catch(() => {});
+            } else {
+                navigator.clipboard.writeText(url).then(() => {
+                    showToast('Link copied to clipboard!', 'success');
+                }).catch(() => {
+                    // Fallback
+                    const textArea = document.createElement('textarea');
+                    textArea.value = url;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    showToast('Link copied!', 'success');
+                });
+            }
+        }
+
+        function handleComment(e) {
+            e.preventDefault();
+            const form = e.currentTarget;
+            const postId = form.dataset.postid;
+            const input = form.querySelector('.commentInput');
+            const text = input.value.trim();
+            if (!text) return;
+            if (!currentUser) {
+                showToast('Please set up your profile first.', 'warning');
+                return;
+            }
+            const comment = {
+                postId,
+                user: currentUser.name,
+                text,
+                timestamp: Date.now(),
+                _cid: Date.now() + Math.random()
+            };
+            comments.push(comment);
+
+            // Notification
+            const post = posts.find(p => p.id === postId);
+            if (post && post.uid !== currentUser.uid) {
+                notifications.push({
+                    user: currentUser.name,
+                    text: `commented on your post: "${post.title}"`,
+                    timestamp: Date.now(),
+                    read: false
+                });
+            }
+
+            saveData();
+            renderPosts(false);
+            showToast('Comment added!', 'success');
+        }
+
+        function handleTagClick(e) {
+            const tag = e.currentTarget.dataset.tag;
+            if ($('searchInput')) {
+                $('searchInput').value = '#' + tag;
+                renderPosts();
+            }
+        }
+
+        function handleDeleteComment(e) {
+            const btn = e.currentTarget;
+            const cid = btn.dataset.cid;
+            if (confirm('Delete this comment?')) {
+                comments = comments.filter(c => c._cid != cid && c.timestamp != cid);
+                saveData();
+                renderPosts(false);
+                showToast('Comment deleted.', 'info');
+            }
+        }
+
+        function handleBookmark(e) {
+            const btn = e.currentTarget;
+            const icon = btn.querySelector('i');
+            if (icon.classList.contains('far')) {
+                icon.className = 'fas fa-bookmark';
+                showToast('Bookmarked!', 'success');
+            } else {
+                icon.className = 'far fa-bookmark';
+                showToast('Removed bookmark', 'info');
+            }
+        }
+
+        function renderMyPosts() {
+            if (!currentUser) {
+                myPostsContainer.innerHTML =
+                `<div class="empty-state"><i class="fas fa-user"></i><p>Please login to see your posts.</p></div>`;
+                return;
+            }
+            const my = posts.filter(p => p.uid === currentUser.uid);
+            if (!my.length) {
+                myPostsContainer.innerHTML =
+                `<div class="empty-state"><i class="fas fa-pen-fancy"></i><p>You haven't posted anything yet.</p></div>`;
+                return;
+            }
+            let html = '';
+            my.forEach(p => {
+                const tags = p.tags ? p.tags.map(t => `<span>#${t}</span>`).join('') : '';
+                html += `
+                    <div class="my-post-item">
+                        <div class="info">
+                            <strong>${p.title}</strong>
+                            <p>${p.desc}</p>
+                            <div class="tags-sm">${tags}</div>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+                                ${p.group ? `<span class="badge" style="background:#128C7E;">Group</span>` : ''}
+                                ${p.channel ? `<span class="badge badge-purple">Channel</span>` : ''}
+                                ${p.other ? `<span class="badge badge-blue">Other</span>` : ''}
+                                ${p.featured ? `<span class="badge badge-orange">★ Featured</span>` : ''}
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:6px;">
+                            <button class="btn btn-primary btn-sm editPostBtn" data-id="${p.id}"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-danger btn-sm deletePostBtn" data-id="${p.id}"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+            myPostsContainer.innerHTML = html;
+
+            document.querySelectorAll('.deletePostBtn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.dataset.id;
+                    if (confirm('Delete this post?')) {
+                        posts = posts.filter(p => p.id !== id);
+                        comments = comments.filter(c => c.postId !== id);
+                        likes = likes.filter(l => l.postId !== id);
+                        saveData();
+                        renderAll();
+                        showToast('Post deleted.', 'info');
+                    }
+                });
+            });
+
+            document.querySelectorAll('.editPostBtn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.dataset.id;
+                    const post = posts.find(p => p.id === id);
+                    if (!post) return;
+                    // Fill form
+                    $('postTitle').value = post.title;
+                    $('postDesc').value = post.desc;
+                    $('postTags').value = post.tags ? post.tags.join(', ') : '';
+                    $('postGroup').value = post.group || '';
+                    $('postChannel').value = post.channel || '';
+                    $('postOther').value = post.other || '';
+
+                    // Remove old post and re-publish
+                    posts = posts.filter(p => p.id !== id);
+                    saveData();
+                    renderAll();
+                    showToast('Edit the post and publish again.', 'info');
+                    navigateTo('dashboard');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+        }
+
+        function renderProfile() {
+            if (!currentUser) return;
+
+            // Avatar
+            const avatarText = $('avatarText');
+            const avatarImage = $('avatarImage');
+            if (currentUser.avatar) {
+                avatarText.style.display = 'none';
+                avatarImage.style.display = 'block';
+                avatarImage.src = currentUser.avatar;
+            } else {
+                avatarText.style.display = 'block';
+                avatarImage.style.display = 'none';
+                avatarText.textContent = currentUser.name.charAt(0).toUpperCase();
+            }
+
+            $('profileName').textContent = currentUser.name;
+            $('profileBio').textContent = currentUser.bio || 'No bio yet.';
+            $('verifiedBadge').style.display = currentUser.verified ? 'inline' : 'none';
+
+            $('profileWhatsapp').href = currentUser.whatsapp || '#';
+            $('profileWhatsapp').textContent = currentUser.whatsapp ? 'WhatsApp' : 'No link';
+            $('profileWhatsapp').style.color = currentUser.whatsapp ? 'var(--green)' : 'var(--text-muted)';
+
+            $('profileGroup').href = currentUser.group || '#';
+            $('profileGroup').textContent = currentUser.group ? 'Group' : 'No group';
+            $('profileGroup').style.color = currentUser.group ? '#128C7E' : 'var(--text-muted)';
+
+            $('profileChannel').href = currentUser.channel || '#';
+            $('profileChannel').textContent = currentUser.channel ? 'Channel' : 'No channel';
+            $('profileChannel').style.color = currentUser.channel ? '#6c5ce7' : 'var(--text-muted)';
+
+            $('profileOther').href = currentUser.other || '#';
+            $('profileOther').textContent = currentUser.other ? 'Other' : 'No link';
+            $('profileOther').style.color = currentUser.other ? 'var(--green)' : 'var(--text-muted)';
+
+            $('profileJoined').textContent = currentUser.joined || 'Today';
+
+            // Stats
+            const myPosts = posts.filter(p => p.uid === currentUser.uid);
+            $('statPosts').textContent = myPosts.length;
+            const myLikes = likes.filter(l => {
+                const post = posts.find(p => p.id === l.postId);
+                return post && post.uid === currentUser.uid;
+            });
+            $('statLikes').textContent = myLikes.length;
+            $('statFollowers').textContent = currentUser.followers ? currentUser.followers.length : 0;
+
+            // Edit form
+            $('editName').value = currentUser.name || '';
+            $('editBio').value = currentUser.bio || '';
+            $('editWhatsapp').value = currentUser.whatsapp || '';
+            $('editGroup').value = currentUser.group || '';
+            $('editChannel').value = currentUser.channel || '';
+            $('editOther').value = currentUser.other || '';
+        }
+
+        function renderSettings() {
+            if (currentUser) {
+                $('settingsName').value = currentUser.name || '';
+            }
+            const theme = localStorage.getItem('promohub_theme') || 'light';
+            $('settingsTheme').value = theme;
+
+            // Notification settings from localStorage
+            $('notifComments').checked = localStorage.getItem('notifComments') !== 'false';
+            $('notifLikes').checked = localStorage.getItem('notifLikes') !== 'false';
+            $('notifFollows').checked = localStorage.getItem('notifFollows') !== 'false';
+        }
+
+        function renderFeatured() {
+            const featured = posts.filter(p => p.featured);
+            if (!featured.length) {
+                featuredContainer.innerHTML = '';
+                return;
+            }
+            const p = featured[0];
+            const user = getUser(p.uid);
+            const name = user ? user.name : 'Unknown';
+            const avatarImg = user && user.avatar ? user.avatar : null;
+            let avatarHtml = avatarImg ? `<img src="${avatarImg}" alt="${name}" />` : name.charAt(0).toUpperCase();
+
+            let linksHtml = '';
+            if (p.group) linksHtml += `<a href="${p.group}" target="_blank" class="link-group"><i class="fas fa-users"></i> Group</a>`;
+            if (p.channel) linksHtml += `<a href="${p.channel}" target="_blank" class="link-channel"><i class="fas fa-bullhorn"></i> Channel</a>`;
+            if (p.other) linksHtml += `<a href="${p.other}" target="_blank" class="link-other"><i class="fas fa-link"></i> Other</a>`;
+
+            featuredContainer.innerHTML = `
+                <div class="featured-post">
+                    <div class="flex-between" style="margin-bottom:8px;">
+                        <div class="card-title" style="margin-bottom:0;">
+                            <i class="fas fa-star"></i> Featured Post
+                        </div>
+                        <span class="badge badge-orange">★</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+                        <div class="avatar" style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;color:#fff;">${avatarHtml}</div>
+                        <div>
+                            <div style="font-weight:600;">${name}</div>
+                            <div style="font-size:12px;opacity:0.8;">${user ? user.bio || 'Member' : 'Member'}</div>
+                        </div>
+                    </div>
+                    <div class="post-title" style="color:#fff;">${p.title}</div>
+                    <div class="post-desc">${p.desc}</div>
+                    ${linksHtml ? `<div class="post-links">${linksHtml}</div>` : ''}
+                    <div class="post-meta">
+                        <span><i class="fas fa-comment"></i> ${comments.filter(c => c.postId === p.id).length} comments</span>
+                        <span><i class="fas fa-heart"></i> ${likes.filter(l => l.postId === p.id).length} likes</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updatePostCount() {
+            postCount.textContent = posts.length;
+        }
+
+        function updateStats() {
+            // Update in profile
+        }
+
+        function getUser(uid) {
+            if (currentUser && currentUser.uid === uid) return currentUser;
+            // Check if user exists in posts
+            const post = posts.find(p => p.uid === uid);
+            if (post) {
+                return { name: 'Community Member', bio: 'PromoHub User' };
+            }
+            return { name: 'Unknown', bio: 'Member' };
+        }
+
+        // ============================================================
+        // UTILITY
+        // ============================================================
+        function timeAgo(timestamp) {
+            const diff = Date.now() - new Date(timestamp).getTime();
+            const mins = Math.floor(diff / 60000);
+            if (mins < 1) return 'Just now';
+            if (mins < 60) return mins + 'm ago';
+            const hrs = Math.floor(mins / 60);
+            if (hrs < 24) return hrs + 'h ago';
+            const days = Math.floor(hrs / 24);
+            if (days < 7) return days + 'd ago';
+            const weeks = Math.floor(days / 7);
+            if (weeks < 4) return weeks + 'w ago';
+            const months = Math.floor(days / 30);
+            return months + 'mo ago';
+        }
+
+        // ============================================================
+        // AVATAR UPLOAD
+        // ============================================================
+        $('avatarUploadOverlay').addEventListener('click', function() {
+            $('avatarInput').click();
+        });
+
+        $('avatarInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Image too large. Max 5MB.', 'error');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                if (currentUser) {
+                    currentUser.avatar = ev.target.result;
+                    saveData();
+                    renderAll();
+                    showToast('Profile photo updated!', 'success');
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // ============================================================
+        // LOGOUT
+        // ============================================================
+        logoutBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('Logout? Your data stays saved.')) {
+                currentUser = null;
+                saveData();
+                renderAll();
+                navigateTo('dashboard');
+                showToast('Logged out.', 'info');
+            }
+        });
+
+        // ============================================================
+        // POST FORM
+        // ============================================================
+        $('postForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!currentUser) {
+                showToast('Please set up your profile first.', 'warning');
+                navigateTo('profile');
+                return;
+            }
+
+            const title = $('postTitle').value.trim();
+            const desc = $('postDesc').value.trim();
+            const tags = $('postTags').value.trim().split(',').map(t => t.trim()).filter(t => t);
+            const group = $('postGroup').value.trim();
+            const channel = $('postChannel').value.trim();
+            const other = $('postOther').value.trim();
+
+            if (!title) {
+                showToast('Title is required.', 'error');
+                return;
+            }
+
+            const fileInput = $('postImage');
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('Image too large. Max 5MB.', 'error');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    savePost(title, desc, tags, group, channel, other, ev.target.result);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                savePost(title, desc, tags, group, channel, other, null);
+            }
+        });
+
+        function savePost(title, desc, tags, group, channel, other, image) {
+            posts.push({
+                id: 'post_' + Date.now(),
+                uid: currentUser.uid,
+                title,
+                desc: desc || 'Check out my community!',
+                image: image,
+                tags: tags,
+                group: group || '',
+                channel: channel || '',
+                other: other || '',
+                timestamp: new Date().toISOString(),
+                featured: false
+            });
+            saveData();
+            $('postForm').reset();
+            renderAll();
+            showToast('✅ Post published successfully!', 'success');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================================
+        // SAVE DRAFT
+        // ============================================================
+        $('saveDraftBtn').addEventListener('click', function() {
+            if (!currentUser) {
+                showToast('Please set up your profile first.', 'warning');
+                return;
+            }
+            const title = $('postTitle').value.trim();
+            const desc = $('postDesc').value.trim();
+            const tags = $('postTags').value.trim().split(',').map(t => t.trim()).filter(t => t);
+            const group = $('postGroup').value.trim();
+            const channel = $('postChannel').value.trim();
+            const other = $('postOther').value.trim();
+
+            if (!title) {
+                showToast('Title is required for draft.', 'error');
+                return;
+            }
+
+            drafts.push({
+                id: 'draft_' + Date.now(),
+                uid: currentUser.uid,
+                title,
+                desc,
+                tags,
+                group,
+                channel,
+                other,
+                timestamp: new Date().toISOString()
+            });
+            saveData();
+            showToast('💾 Draft saved!', 'success');
+        });
+
+        // ============================================================
+        // PROFILE FORM
+        // ============================================================
+        $('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!currentUser) {
+                currentUser = {
+                    uid: 'user_' + Date.now(),
+                    name: 'Anonymous',
+                    bio: 'Hello world!',
+                    whatsapp: '',
+                    group: '',
+                    channel: '',
+                    other: '',
+                    joined: new Date().toLocaleDateString(),
+                    avatar: null,
+                    verified: false,
+                    followers: []
+                };
+            }
+
+            currentUser.name = $('editName').value.trim() || 'Anonymous';
+            currentUser.bio = $('editBio').value.trim() || 'No bio yet.';
+            currentUser.whatsapp = $('editWhatsapp').value.trim() || '';
+            currentUser.group = $('editGroup').value.trim() || '';
+            currentUser.channel = $('editChannel').value.trim() || '';
+            currentUser.other = $('editOther').value.trim() || '';
+            if (!currentUser.joined) currentUser.joined = new Date().toLocaleDateString();
+
+            saveData();
+            renderAll();
+            showToast('✅ Profile updated successfully!', 'success');
+        });
+
+        // ============================================================
+        // SETTINGS
+        // ============================================================
+        $('saveSettingsBtn').addEventListener('click', function() {
+            if (currentUser) {
+                currentUser.name = $('settingsName').value.trim() || currentUser.name;
+                const theme = $('settingsTheme').value;
+                document.documentElement.setAttribute('data-theme', theme);
+                localStorage.setItem('promohub_theme', theme);
+                applyTheme();
+
+                // Save notification settings
+                localStorage.setItem('notifComments', $('notifComments').checked);
+                localStorage.setItem('notifLikes', $('notifLikes').checked);
+                localStorage.setItem('notifFollows', $('notifFollows').checked);
+
+                saveData();
+                renderAll();
+                showToast('✅ Settings saved!', 'success');
+            } else {
+                showToast('Please create a profile first.', 'warning');
+            }
+        });
+
+        // ============================================================
+        // SEARCH & FILTER
+        // ============================================================
+        $('searchInput').addEventListener('input', function() {
+            renderPosts(false);
+        });
+
+        $('filterCategory').addEventListener('change', function() {
+            renderPosts(false);
+        });
+
+        $('sortBy').addEventListener('change', function() {
+            renderPosts(false);
+        });
+
+        // ============================================================
+        // CLEAR ALL DATA
+        // ============================================================
+        $('clearAllBtn').addEventListener('click', function() {
+            if (confirm('⚠️ Delete ALL data? This cannot be undone.')) {
+                localStorage.removeItem('promohub_pro_data');
+                localStorage.removeItem('promohub_theme');
+                currentUser = null;
+                posts = [];
+                comments = [];
+                likes = [];
+                notifications = [];
+                drafts = [];
+                viewCounts = {};
+                saveData();
+                renderAll();
+                navigateTo('dashboard');
+                showToast('All data cleared.', 'info');
+            }
+        });
+
+        // ============================================================
+        // EXPORT / IMPORT DATA
+        // ============================================================
+        $('exportDataBtn').addEventListener('click', function() {
+            const data = {
+                currentUser,
+                posts,
+                comments,
+                likes,
+                notifications,
+                drafts,
+                viewCounts,
+                exportedAt: new Date().toISOString()
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `promohub_backup_${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Data exported successfully!', 'success');
+        });
+
+        $('importDataBtn').addEventListener('click', function() {
+            $('importFileInput').click();
+        });
+
+        $('importFileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (data.currentUser) currentUser = data.currentUser;
+                    if (data.posts) posts = data.posts;
+                    if (data.comments) comments = data.comments;
+                    if (data.likes) likes = data.likes;
+                    if (data.notifications) notifications = data.notifications;
+                    if (data.drafts) drafts = data.drafts;
+                    if (data.viewCounts) viewCounts = data.viewCounts;
+                    saveData();
+                    renderAll();
+                    showToast('Data imported successfully!', 'success');
+                } catch (err) {
+                    showToast('Invalid file format.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            this.value = '';
+        });
+
+        // ============================================================
+        // START
+        // ============================================================
+        loadData();
+
+        // If no user, create default
+        if (!currentUser) {
+            currentUser = {
+                uid: 'user_' + Date.now(),
+                name: 'Your Name',
+                bio: 'PromoHub Pro user',
+                whatsapp: '',
+                group: '',
+                channel: '',
+                other: '',
+                joined: new Date().toLocaleDateString(),
+                avatar: null,
+                verified: false,
+                followers: []
+            };
+            saveData();
+            renderAll();
+        }
+
+        // Expose navigateTo globally for inline onclick
+        window.navigateTo = navigateTo;
+
+        console.log('🚀 PromoHub Pro is running!');
+        console.log(`📊 ${posts.length} posts, ${comments.length} comments, ${likes.length} likes`);
+
+        // Show welcome toast
+        setTimeout(() => {
+            showToast('Welcome to PromoHub Pro! 🚀', 'info', 3000);
+        }, 800);
+
+    })();
+</script>
+
+</body>
+</html>
